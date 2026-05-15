@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Progress Quest</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+margin:0;
+}
+
+header{
+background:#020617;
+padding:15px;
+text-align:center;
+font-size:24px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+button{
+background:#3b82f6;
+border:none;
+padding:10px 15px;
+border-radius:6px;
+cursor:pointer;
+color:white;
+}
+
+button:hover{
+opacity:0.8;
+}
+
+.progress{
+width:100%;
+height:20px;
+background:#334155;
+border-radius:10px;
+overflow:hidden;
+}
+
+.bar{
+height:100%;
+background:#22c55e;
+width:0%;
+}
+
+.shop-item{
+background:#334155;
+padding:10px;
+margin:10px;
+border-radius:8px;
+}
+
+.inventory-item{
+display:inline-block;
+background:#475569;
+padding:6px;
+margin:5px;
+border-radius:6px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>⚔️ Progress Quest</header>
+
+<div class="container">
+
+<div class="card">
+
+<h2>Profil</h2>
+
+Pseudo :
+<input id="name">
+
+<p>Rank : <span id="rank">1</span></p>
+
+<p>XP : <span id="xp">0</span></p>
+
+<div class="progress">
+<div id="bar" class="bar"></div>
+</div>
+
+<p>Or : <span id="gold">0</span></p>
+
+</div>
+
+<div class="card">
+
+<h2>Actions</h2>
+
+<button onclick="action('mine')">⛏ Miner</button>
+<button onclick="action('hunt')">🏹 Chasser</button>
+<button onclick="action('explore')">🧭 Explorer</button>
+
+<p>Minage : <span id="mine">0</span></p>
+<p>Chasse : <span id="hunt">0</span></p>
+<p>Exploration : <span id="explore">0</span></p>
+
+</div>
+
+<div class="card">
+
+<h2>Missions</h2>
+
+<p id="missionText"></p>
+
+<button onclick="claimMission()">Réclamer récompense</button>
+
+</div>
+
+<div class="card">
+
+<h2>Boutique</h2>
+
+<div class="shop-item">
+Épée (100 or)
+<button onclick="buy('Épée',100)">Acheter</button>
+</div>
+
+<div class="shop-item">
+Armure (200 or)
+<button onclick="buy('Armure',200)">Acheter</button>
+</div>
+
+<div class="shop-item">
+Potion (50 or)
+<button onclick="buy('Potion',50)">Acheter</button>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Inventaire</h2>
+
+<div id="inventory"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let player={
+
+name:"",
+rank:1,
+xp:0,
+gold:0,
+
+stats:{
+mine:0,
+hunt:0,
+explore:0
+},
+
+inventory:[],
+
+mission:{
+type:"mine",
+goal:10,
+reward:100
+}
+
+}
+
+function save(){
+
+localStorage.setItem("progressQuest",JSON.stringify(player))
+
+}
+
+function load(){
+
+let data=localStorage.getItem("progressQuest")
+
+if(data) player=JSON.parse(data)
+
+update()
+
+}
+
+function update(){
+
+document.getElementById("rank").innerText=player.rank
+document.getElementById("xp").innerText=player.xp
+document.getElementById("gold").innerText=player.gold
+
+document.getElementById("mine").innerText=player.stats.mine
+document.getElementById("hunt").innerText=player.stats.hunt
+document.getElementById("explore").innerText=player.stats.explore
+
+let xpNeeded=player.rank*100
+let percent=(player.xp/xpNeeded)*100
+
+document.getElementById("bar").style.width=percent+"%"
+
+document.getElementById("missionText").innerText=
+"Faire "+player.mission.goal+" "+player.mission.type+
+" (Récompense "+player.mission.reward+" or)"
+
+let inv=document.getElementById("inventory")
+inv.innerHTML=""
+
+player.inventory.forEach(i=>{
+
+let div=document.createElement("div")
+div.className="inventory-item"
+div.innerText=i
+inv.appendChild(div)
+
+})
+
+save()
+
+}
+
+function action(type){
+
+player.stats[type]++
+
+player.xp+=15
+player.gold+=10
+
+checkRank()
+
+update()
+
+}
+
+function checkRank(){
+
+let xpNeeded=player.rank*100
+
+if(player.xp>=xpNeeded){
+
+player.xp-=xpNeeded
+player.rank++
+
+alert("🎉 Rank "+player.rank+" atteint !")
+
+}
+
+}
+
+function claimMission(){
+
+if(player.stats[player.mission.type]>=player.mission.goal){
+
+player.gold+=player.mission.reward
+
+alert("Mission réussie !")
+
+generateMission()
+
+}else{
+
+alert("Mission non terminée")
+
+}
+
+update()
+
+}
+
+function generateMission(){
+
+let types=["mine","hunt","explore"]
+
+let t=types[Math.floor(Math.random()*3)]
+
+player.mission={
+
+type:t,
+goal:10+Math.floor(Math.random()*20),
+reward:100+Math.floor(Math.random()*200)
+
+}
+
+}
+
+function buy(name,price){
+
+if(player.gold>=price){
+
+player.gold-=price
+
+player.inventory.push(name)
+
+alert(name+" acheté !")
+
+}else{
+
+alert("Pas assez d'or")
+
+}
+
+update()
+
+}
+
+load()
+
+</script>
+
+</body>
+</html>
